@@ -543,7 +543,19 @@
         </div>
       </section>
 
-     
+      <footer class="mt-8 pt-7 border-t border-stone-200/80 flex flex-col sm:flex-row items-center justify-center gap-3 sm:gap-4">
+        <button id="btnReplayGame" type="button"
+          class="w-full sm:w-auto min-h-12 px-6 py-3 rounded-xl bg-stone-900 hover:bg-stone-800 text-white font-semibold text-sm flex items-center justify-center gap-2.5 shadow-md transition cursor-pointer">
+          <span aria-hidden="true">🕹️</span>
+          <span>Volver al juego</span>
+        </button>
+
+        <button id="btnMoreConfetti" type="button"
+          class="w-full sm:w-auto min-h-12 px-6 py-3 rounded-xl bg-amber-400 hover:bg-amber-300 text-stone-950 font-bold text-sm flex items-center justify-center gap-2.5 shadow-md transition cursor-pointer">
+          <span aria-hidden="true">🎉</span>
+          <span>Lanzar más confeti</span>
+        </button>
+      </footer>
     </article>
   </main>
 
@@ -670,7 +682,9 @@
 
     function launchConfetti(count = 110) {
       const colors = ['#FBD000', '#E52521', '#43B047', '#5C94FC', '#FF6B6B', '#FFD166', '#FFFFFF'];
-      for (let i = 0; i < count; i++) {
+      const particleLimit = 600;
+      const particlesToAdd = Math.min(count, particleLimit - confettiParticles.length);
+      for (let i = 0; i < particlesToAdd; i++) {
         confettiParticles.push({
           x: Math.random() * confettiWidth,
           y: -20 - Math.random() * 140,
@@ -728,6 +742,7 @@
 
     let popupTimeout = null;
     let gameActive = true;
+    let gameLoopFrame = null;
     let levelCompleted = false;
     let gameFinishTimer = null;
     let stageTransitionTimer = null;
@@ -1033,6 +1048,14 @@
       popupTimeout = setTimeout(() => {
         memoryPopup.classList.add('hidden');
       }, 3600);
+    }
+
+    function clearMemoryPopup() {
+      if (popupTimeout) {
+        clearTimeout(popupTimeout);
+        popupTimeout = null;
+      }
+      memoryPopup.classList.add('hidden');
     }
 
     function spawnSparkles(x, y, color = '#FBD000') {
@@ -1556,9 +1579,20 @@
     }
 
     function gameLoop() {
+      if (!gameActive) {
+        gameLoopFrame = null;
+        return;
+      }
       updateGame();
       drawGame();
-      requestAnimationFrame(gameLoop);
+      gameLoopFrame = requestAnimationFrame(gameLoop);
+    }
+
+    function stopGameLoop() {
+      if (gameLoopFrame !== null) {
+        cancelAnimationFrame(gameLoopFrame);
+        gameLoopFrame = null;
+      }
     }
 
     /* ---------------------------------------------------------
@@ -1577,9 +1611,10 @@
         clearTimeout(gameFinishTimer);
         gameFinishTimer = null;
       }
+      clearMemoryPopup();
       releaseGameKeys();
       gameActive = false;
-      memoryPopup.classList.add('hidden');
+      stopGameLoop();
       act1Game.classList.add('fade-out');
 
       stageTransitionTimer = setTimeout(() => {
@@ -1617,6 +1652,40 @@
         e.preventDefault();
         openEnvelope();
       }
+    });
+
+    document.getElementById('btnReplayGame').addEventListener('click', () => {
+      sfx.coin();
+      if (gameFinishTimer) clearTimeout(gameFinishTimer);
+      if (stageTransitionTimer) clearTimeout(stageTransitionTimer);
+      if (popupTimeout) clearTimeout(popupTimeout);
+      gameFinishTimer = null;
+      stageTransitionTimer = null;
+      popupTimeout = null;
+      stageTransitioning = false;
+      gameActive = false;
+      releaseGameKeys();
+      clearMemoryPopup();
+
+      act2Stage.classList.remove('active');
+      act1Game.style.display = 'flex';
+      envelopeOpened = false;
+      envelopeTrigger.classList.remove('opened');
+      envelopeView.classList.remove('hidden');
+      openedLetterView.classList.add('hidden');
+      window.scrollTo({ top: 0, behavior: 'auto' });
+
+      requestAnimationFrame(() => {
+        act1Game.classList.remove('fade-out');
+        resizeCanvas();
+        buildLevel();
+        gameLoop();
+      });
+    });
+
+    document.getElementById('btnMoreConfetti').addEventListener('click', () => {
+      sfx.fanfare();
+      launchConfetti(130);
     });
 
     // Inicializar todo al cargar la ventana
