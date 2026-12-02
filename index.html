@@ -253,36 +253,6 @@
       }
     }
 
-    /* Tarjetas Polaroid curadas */
-    .polaroid-card {
-      background: #FFFFFF;
-      padding: 12px 12px 20px 12px;
-      border-radius: 10px;
-      box-shadow:
-        0 12px 28px -6px rgba(30, 24, 18, 0.14),
-        0 2px 6px rgba(30, 24, 18, 0.06),
-        0 0 0 1px rgba(0, 0, 0, 0.04);
-      transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.35s ease;
-      cursor: zoom-in;
-    }
-
-    .polaroid-card:hover {
-      transform: translateY(-8px) rotate(0deg) scale(1.03) !important;
-      box-shadow:
-        0 22px 40px -8px rgba(30, 24, 18, 0.22),
-        0 0 0 2px rgba(212, 175, 55, 0.45);
-      z-index: 10;
-    }
-
-    .polaroid-photo {
-      width: 100%;
-      aspect-ratio: 3 / 5;
-      object-fit: contain;
-      object-position: center;
-      border-radius: 6px;
-      background-color: #EDE6DA;
-    }
-
     /* Canvas de confeti */
     #confettiCanvas {
       position: fixed;
@@ -300,16 +270,9 @@
     }
 
     button:focus-visible,
-    [role="button"]:focus-visible,
-    .polaroid-card:focus-visible {
+    [role="button"]:focus-visible {
       outline: 3px solid #fbd000;
       outline-offset: 4px;
-    }
-
-    #modalImg {
-      max-height: 72vh;
-      max-height: 76dvh;
-      object-fit: contain;
     }
 
     @media (pointer: coarse) {
@@ -319,10 +282,6 @@
 
       #act1-game .desktop-controls {
         display: none !important;
-      }
-
-      .polaroid-card:hover {
-        transform: none !important;
       }
 
       .envelope-wrapper:hover {
@@ -527,11 +486,11 @@
 
       <!-- Decoración superior sutil con guiño retro -->
       <div class="flex flex-wrap items-center justify-between gap-3 pb-6 mb-8 border-b border-stone-200/80">
-        <span class="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-amber-100/80 text-amber-900 font-pixel text-[9px] tracking-wider">
-          ♥ EDICIÓN ESPECIAL DE CUMPLEAÑOS
+        <span class="inline-flex items-center px-3 py-1.5 rounded-full bg-amber-100/80 text-amber-900 text-[10px] sm:text-xs font-semibold uppercase tracking-[0.14em]">
+          Con cariño, para Nunu
         </span>
         <span class="text-xs uppercase tracking-[0.22em] text-stone-400 font-semibold">
-          Para mi primera sobrina
+          De tu tío Santiago
         </span>
       </div>
 
@@ -546,118 +505,54 @@
         <div class="w-20 h-1 bg-gradient-to-r from-amber-400 via-red-500 to-amber-400 mx-auto mt-6 rounded-full"></div>
       </header>
 
-      <!-- Galería Fotográfica Cronológica Estilo Polaroid Curado -->
-      <section aria-label="Álbum de recuerdos de Nunu" class="mb-12">
-        <div class="grid grid-cols-1 min-[360px]:grid-cols-2 lg:grid-cols-3 gap-5 sm:gap-6 items-start">
-
-          <!-- Foto 1: Bebé en piscina -->
-          <figure class="polaroid-card sm:-rotate-2" tabindex="0" role="button" aria-haspopup="dialog" aria-label="Ampliar: El comienzo de todo — Tus primeras risas" onclick="openPhotoModal('1.jpeg', 'El comienzo de todo — Tus primeras risas')">
-            <div class="relative overflow-hidden rounded-md">
-              <img src="1.jpeg" alt="Nunu de bebé riendo en la piscina" class="polaroid-photo" loading="lazy" decoding="async"
-                   onerror="this.onerror=null;this.src='recuerdo-no-disponible.svg'" />
-              <span class="absolute top-2.5 left-2.5 bg-black/55 backdrop-blur-sm text-white font-pixel text-[8px] px-2 py-1 rounded">
-                01
-              </span>
-            </div>
-            <figcaption class="mt-3.5 text-center px-1">
-              <p class="font-editorial font-semibold text-sm sm:text-base text-stone-800 leading-snug">
-                El comienzo de todo — Tus primeras risas
-              </p>
-              <span class="text-[11px] text-stone-400 mt-1 block">Toca para ampliar</span>
-            </figcaption>
-          </figure>
-
-          <!-- Foto 2: Niña con vestido blanco -->
-          <figure class="polaroid-card sm:translate-y-2" tabindex="0" role="button" aria-haspopup="dialog" aria-label="Ampliar: Tu infancia — Esa sonrisa que siempre iluminó cada día" onclick="openPhotoModal('2.jpeg', 'Tu infancia — Esa sonrisa que siempre iluminó cada día')">
-            <div class="relative overflow-hidden rounded-md">
-              <img src="2.jpeg" alt="Nunu de niña con vestido blanco sonriendo" class="polaroid-photo" loading="lazy" decoding="async"
-                   onerror="this.onerror=null;this.src='recuerdo-no-disponible.svg'" />
-              <span class="absolute top-2.5 left-2.5 bg-black/55 backdrop-blur-sm text-white font-pixel text-[8px] px-2 py-1 rounded">
-                02
-              </span>
-            </div>
-            <figcaption class="mt-3.5 text-center px-1">
-              <p class="font-editorial font-semibold text-sm sm:text-base text-stone-800 leading-snug">
-                Tu infancia — Esa sonrisa que siempre iluminó cada día
-              </p>
-              <span class="text-[11px] text-stone-400 mt-1 block">Toca para ampliar</span>
-            </figcaption>
-          </figure>
-
-          <!-- Foto 3: Joven junto a Santiago -->
-          <figure class="polaroid-card sm:rotate-2" tabindex="0" role="button" aria-haspopup="dialog" aria-label="Ampliar: Hoy — Tan grande, brillante y llena de orgullo" onclick="openPhotoModal('3.jpeg', 'Hoy — Tan grande, brillante y llena de orgullo')">
-            <div class="relative overflow-hidden rounded-md">
-              <img src="3.jpeg" alt="Nunu joven junto a su tío Santiago" class="polaroid-photo" loading="lazy" decoding="async"
-                   onerror="this.onerror=null;this.src='recuerdo-no-disponible.svg'" />
-              <span class="absolute top-2.5 left-2.5 bg-black/55 backdrop-blur-sm text-white font-pixel text-[8px] px-2 py-1 rounded">
-                03
-              </span>
-            </div>
-            <figcaption class="mt-3.5 text-center px-1">
-              <p class="font-editorial font-semibold text-sm sm:text-base text-stone-800 leading-snug">
-                Hoy — Tan grande, brillante y llena de orgullo
-              </p>
-              <span class="text-[11px] text-stone-400 mt-1 block">Toca para ampliar</span>
-            </figcaption>
-          </figure>
-
-        </div>
-      </section>
-
-      <!-- Cuerpo de la Carta Nostálgica -->
-      <section class="max-w-2xl mx-auto text-stone-700 text-base sm:text-lg leading-relaxed space-y-5 bg-white/65 p-6 sm:p-9 rounded-2xl border border-stone-200/70 shadow-inner">
+      <!-- Cuerpo de la carta -->
+      <section id="letterCopy" class="max-w-2xl mx-auto text-stone-700 text-base sm:text-lg leading-relaxed space-y-5 bg-white/65 p-6 sm:p-9 rounded-2xl border border-stone-200/70 shadow-inner">
         <p class="font-editorial text-xl sm:text-2xl text-stone-900 font-semibold">
           Querida Nunu,
         </p>
 
         <p>
-          Hoy celebramos tu vida, y al mirar estas fotos juntas siento cómo el tiempo pasó volando sin pedir permiso. Parece que fue ayer cuando eras apenas una bebé riendo a carcajadas en el agua, luego esa niña de sonrisa dulce con su vestido blanco, y hoy te veo convertida en la increíble mujer que eres.
-        </p>
-
-        <p class="text-stone-900 font-medium bg-amber-50/90 border-l-4 border-amber-400 pl-4 py-3 rounded-r-xl">
-          Quiero que nunca olvides algo muy especial: tú no solo fuiste mi primera sobrina… tú fuiste quien me enseñó por primera vez lo que significa ser tío. Contigo estrené ese cariño gigante, esa mezcla de orgullo, complicidad y ganas de verte conquistar cada nivel de la vida.
+          Hoy le doy gracias a Dios por tu vida y por la alegría que trajiste a nuestra familia. Desde que llegaste ocupas un lugar único en mi corazón, y con cada año que pasa ese cariño se hace más grande.
         </p>
 
         <p>
-          Gracias por llenar mi vida de luz desde el primer día. Que este nuevo año te traiga sueños cumplidos, aventuras inolvidables y toda la felicidad del mundo. Siempre voy a estar aquí, en primera fila, aplaudiendo cada uno de tus logros.
+          Fuiste mi primera sobrina y también quien me enseñó por primera vez cuánto amor cabe en el corazón de un tío. Acompañarte y verte crecer ha sido un regalo que atesoro. Siempre voy a llevar conmigo la alegría de compartir la vida contigo y de estar presente en cada etapa.
+        </p>
+
+        <p>
+          Nunu, me llena de emoción ver la persona maravillosa en la que te has convertido. Tienes una luz propia y muchas cualidades que te hacen especial. Confía en ti, en tus talentos y en todo lo bueno que puedes alcanzar; sigue caminando hacia tus sueños con esperanza y valentía.
+        </p>
+
+        <p class="text-stone-900 font-medium bg-amber-50/90 border-l-4 border-amber-400 pl-4 py-3 rounded-r-xl">
+          Tu tío Santiago y toda la familia estamos muy orgullosos de ti: de tus esfuerzos, de tus logros y, sobre todo, de la persona que eres. Queremos que nunca olvides cuánto te amamos y que siempre puedes contar con nosotros para acompañarte, escucharte y celebrar cada paso que des.
+        </p>
+
+        <p>
+          En este nuevo año de vida le pido a Dios que te cuide siempre, te regale salud, paz y sabiduría, ilumine tus decisiones y bendiga cada uno de tus proyectos. Que nunca te falten motivos para sonreír, personas que te quieran bien y sueños que te llenen de ilusión.
+        </p>
+
+        <p>
+          Gracias por ser tú y por hacer más bonita nuestra familia con tu presencia. Deseo que hoy recibas todo el amor que mereces y que la vida te devuelva multiplicada toda la alegría que nos das.
         </p>
 
         <div class="pt-4">
-          <p class="text-stone-600">Con todo mi amor y orgullo,</p>
+          <p class="text-stone-600">Con todo mi amor y orgullo. Feliz cumpleaños, Nunu. Que Dios te bendiga hoy y siempre.</p>
           <p class="font-editorial italic text-2xl sm:text-3xl text-stone-900 font-bold mt-1">
             Tu tío Santiago.
           </p>
         </div>
       </section>
 
-      <!-- Pie de página interactivo -->
-      <footer class="mt-10 pt-8 border-t border-stone-200/80 flex flex-col sm:flex-row items-center justify-center gap-4">
-        <button id="btnReplayGame" type="button"
-          class="w-full sm:w-auto px-6 py-3.5 rounded-xl bg-stone-900 hover:bg-stone-800 text-white font-semibold text-sm flex items-center justify-center gap-2.5 shadow-md transition cursor-pointer">
-          <span>🕹️</span>
-          <span>Volver a jugar Nivel 1-1</span>
+      <footer class="mt-8 pt-7 border-t border-stone-200/80 flex flex-col items-center gap-3">
+        <button id="btnReadLetter" type="button" aria-pressed="false"
+          class="w-full sm:w-auto min-h-12 px-7 py-3 rounded-xl bg-stone-900 hover:bg-stone-800 text-white font-semibold text-sm flex items-center justify-center gap-2.5 shadow-md transition cursor-pointer">
+          <span aria-hidden="true">🔊</span>
+          <span>Escuchar la carta</span>
         </button>
-
-        <button id="btnMoreConfetti" type="button"
-          class="w-full sm:w-auto px-6 py-3.5 rounded-xl bg-amber-400 hover:bg-amber-300 text-stone-950 font-bold text-sm flex items-center justify-center gap-2.5 shadow-md transition cursor-pointer">
-          <span>🎉</span>
-          <span>Celebrar con más confeti</span>
-        </button>
+        <p id="letterAudioStatus" class="min-h-5 text-center text-xs text-stone-500" aria-live="polite"></p>
       </footer>
     </article>
   </main>
-
-  <!-- Modal Lightbox para ampliar las fotos Polaroid -->
-  <div id="photoModal" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4" role="dialog" aria-modal="true" aria-label="Foto de Nunu ampliada" onclick="closePhotoModal()">
-    <div class="bg-white p-3 sm:p-4 rounded-2xl max-w-lg w-full shadow-2xl relative" onclick="event.stopPropagation()">
-      <button type="button" onclick="closePhotoModal()" aria-label="Cerrar imagen"
-        class="absolute -top-3 -right-3 w-10 h-10 rounded-full bg-stone-900 text-white font-bold shadow-lg flex items-center justify-center hover:bg-red-600 transition cursor-pointer">
-        ✕
-      </button>
-      <img id="modalImg" src="" alt="Foto ampliada de Nunu" class="w-full max-h-[72vh] object-cover object-top rounded-xl bg-stone-100" />
-      <p id="modalCaption" class="font-editorial text-center text-base sm:text-lg font-semibold text-stone-900 mt-3 px-2"></p>
-    </div>
-  </div>
 
   <!-- =========================================================
        JAVASCRIPT: AUDIO RETRO, MOTOR DEL JUEGO Y TRANSICIONES
@@ -1674,7 +1569,7 @@
     }
 
     /* ---------------------------------------------------------
-       5. TRANSICIONES ENTRE ACTO 1 Y ACTO 2 + MODAL DE FOTOS
+       5. TRANSICIONES ENTRE ACTO 1 Y ACTO 2
        --------------------------------------------------------- */
     const act1Game = document.getElementById('act1-game');
     const act2Stage = document.getElementById('act2-letter-stage');
@@ -1731,61 +1626,72 @@
       }
     });
 
-    // Volver a jugar Nivel 1-1 desde el pie de la carta
-    document.getElementById('btnReplayGame').addEventListener('click', () => {
-      sfx.coin();
-      act2Stage.classList.remove('active');
-      act1Game.style.display = 'flex';
-      // Reiniciar estado del sobre para la próxima vez
-      envelopeOpened = false;
-      envelopeTrigger.classList.remove('opened');
-      envelopeView.classList.remove('hidden');
-      openedLetterView.classList.add('hidden');
-      if (stageTransitionTimer) {
-        clearTimeout(stageTransitionTimer);
-        stageTransitionTimer = null;
+    // Lectura opcional de la carta con la voz disponible en el dispositivo
+    const btnReadLetter = document.getElementById('btnReadLetter');
+    const letterAudioStatus = document.getElementById('letterAudioStatus');
+    let letterUtterance = null;
+
+    function setLetterReadState(isReading) {
+      btnReadLetter.setAttribute('aria-pressed', String(isReading));
+      btnReadLetter.innerHTML = isReading
+        ? '<span aria-hidden="true">⏹</span><span>Detener lectura</span>'
+        : '<span aria-hidden="true">🔊</span><span>Escuchar la carta</span>';
+    }
+
+    btnReadLetter.addEventListener('click', () => {
+      const speech = window.speechSynthesis;
+      const Utterance = window.SpeechSynthesisUtterance;
+
+      if (!speech || !Utterance) {
+        letterAudioStatus.textContent = 'La lectura en voz alta no está disponible en este navegador.';
+        return;
       }
-      stageTransitioning = false;
 
-      requestAnimationFrame(() => {
-        act1Game.classList.remove('fade-out');
-        resizeCanvas();
-        buildLevel();
-      });
-    });
+      if (letterUtterance) {
+        letterUtterance = null;
+        speech.cancel();
+        setLetterReadState(false);
+        letterAudioStatus.textContent = 'Lectura detenida.';
+        return;
+      }
 
-    // Botón de confeti extra
-    document.getElementById('btnMoreConfetti').addEventListener('click', () => {
-      sfx.fanfare();
-      launchConfetti(130);
-    });
+      const letterText = Array.from(document.querySelectorAll('#letterCopy p'))
+        .map(paragraph => paragraph.innerText.trim())
+        .filter(Boolean)
+        .join(' ');
+      const utterance = new Utterance(letterText);
+      utterance.lang = 'es-EC';
+      utterance.rate = 0.92;
+      utterance.pitch = 1;
+      utterance.volume = 1;
 
-    // Modal Lightbox para ampliar fotografías
-    const photoModal = document.getElementById('photoModal');
-    const modalImg = document.getElementById('modalImg');
-    const modalCaption = document.getElementById('modalCaption');
+      const spanishVoice = speech.getVoices().find(voice => voice.lang.toLowerCase() === 'es-ec')
+        || speech.getVoices().find(voice => voice.lang.toLowerCase().startsWith('es'));
+      if (spanishVoice) utterance.voice = spanishVoice;
 
-    document.querySelectorAll('.polaroid-card').forEach(card => {
-      card.addEventListener('keydown', event => {
-        if (event.key === 'Enter' || event.key === ' ') {
-          event.preventDefault();
-          card.click();
-        }
-      });
-    });
+      letterUtterance = utterance;
+      utterance.onend = () => {
+        if (letterUtterance !== utterance) return;
+        letterUtterance = null;
+        setLetterReadState(false);
+        letterAudioStatus.textContent = 'Terminó la lectura de la carta.';
+      };
+      utterance.onerror = () => {
+        if (letterUtterance !== utterance) return;
+        letterUtterance = null;
+        setLetterReadState(false);
+        letterAudioStatus.textContent = 'No se pudo reproducir la lectura. Inténtalo otra vez.';
+      };
 
-    window.openPhotoModal = function(src, caption) {
-      modalImg.src = src;
-      modalCaption.textContent = caption;
-      photoModal.classList.remove('hidden');
-    };
-
-    window.closePhotoModal = function() {
-      photoModal.classList.add('hidden');
-    };
-
-    document.addEventListener('keydown', (e) => {
-      if (e.key === 'Escape') closePhotoModal();
+      try {
+        speech.speak(utterance);
+        setLetterReadState(true);
+        letterAudioStatus.textContent = 'Leyendo la carta.';
+      } catch (error) {
+        letterUtterance = null;
+        setLetterReadState(false);
+        letterAudioStatus.textContent = 'No se pudo reproducir la lectura. Inténtalo otra vez.';
+      }
     });
 
     // Inicializar todo al cargar la ventana
