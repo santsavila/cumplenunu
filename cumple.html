@@ -1,0 +1,1799 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>¡Feliz Cumpleaños, Nunu! — Mundo 1-1</title>
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- Google Fonts: Retro 8-bit + Editorial Serif & Sans -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,600;0,700;1,500&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Press+Start+2P&display=swap" rel="stylesheet" />
+
+  <style>
+    :root {
+      --mario-sky: #5C94FC;
+      --mario-ground: #C84C0C;
+      --mario-brick: #B83800;
+      --mario-gold: #FBD000;
+      --paper-cream: #FDFBF7;
+      --paper-warm: #F5EFE6;
+      --wax-red: #9E1B1B;
+      --wax-gold: #D4AF37;
+      --ink-dark: #1E1B18;
+      --ink-muted: #5C534A;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      margin: 0;
+      padding: 0;
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      background-color: #111827;
+      color: var(--ink-dark);
+      overflow-x: hidden;
+      overscroll-behavior-x: none;
+    }
+
+    .font-pixel {
+      font-family: 'Press Start 2P', monospace;
+    }
+
+    .font-editorial {
+      font-family: 'Playfair Display', Georgia, serif;
+    }
+
+    /* =========================================
+       ACTO 1: ESTILOS DEL JUEGO RETRO
+       ========================================= */
+    #act1-game {
+      position: fixed;
+      inset: 0;
+      height: 100vh;
+      height: 100dvh;
+      min-height: 0;
+      background-color: var(--mario-sky);
+      display: flex;
+      flex-direction: column;
+      z-index: 20;
+      transition: opacity 0.8s ease, transform 0.8s ease;
+      user-select: none;
+    }
+
+    #act1-game.fade-out {
+      opacity: 0;
+      pointer-events: none;
+      transform: scale(1.03);
+    }
+
+    #gameCanvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+      image-rendering: pixelated;
+    }
+
+    /* Tarjeta flotante de recuerdo al golpear bloque ? */
+    .memory-popup {
+      animation: popUpMemory 0.45s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards;
+      box-shadow: 0 20px 45px rgba(0, 0, 0, 0.45), 0 0 0 4px #FBD000;
+    }
+
+    @keyframes popUpMemory {
+      0% {
+        opacity: 0;
+        transform: translate(-50%, -35%) scale(0.7);
+      }
+      100% {
+        opacity: 1;
+        transform: translate(-50%, -50%) scale(1);
+      }
+    }
+
+    /* Controles táctiles estilo GameBoy / NES */
+    .retro-btn {
+      background: rgba(255, 255, 255, 0.22);
+      backdrop-filter: blur(6px);
+      border: 3px solid rgba(255, 255, 255, 0.75);
+      box-shadow: 0 5px 0 rgba(0, 0, 0, 0.35);
+      transition: transform 0.08s ease, background 0.1s ease;
+      touch-action: none;
+      -webkit-user-select: none;
+      user-select: none;
+    }
+    .retro-btn:active, .retro-btn.pressed {
+      transform: translateY(4px);
+      box-shadow: 0 1px 0 rgba(0, 0, 0, 0.35);
+      background: rgba(251, 208, 0, 0.55);
+    }
+
+    /* =========================================
+       ACTO 2: SOBRE INTERACTIVO Y CARTA EDITORIAL
+       ========================================= */
+    #act2-letter-stage {
+      min-height: 100vh;
+      min-height: 100dvh;
+      padding-left: max(1rem, env(safe-area-inset-left));
+      padding-right: max(1rem, env(safe-area-inset-right));
+      padding-bottom: max(2.5rem, env(safe-area-inset-bottom));
+      background:
+        radial-gradient(circle at 15% 20%, rgba(251, 208, 0, 0.12), transparent 40%),
+        radial-gradient(circle at 85% 80%, rgba(229, 37, 33, 0.08), transparent 45%),
+        linear-gradient(135deg, #F7F2E9 0%, #EFE6D8 100%);
+      display: none;
+      opacity: 0;
+      transition: opacity 0.9s ease;
+      position: relative;
+      overflow-x: hidden;
+    }
+
+    #act2-letter-stage.active {
+      display: flex;
+      opacity: 1;
+    }
+
+    /* Textura sutil de papel editorial */
+    .paper-texture {
+      background-color: var(--paper-cream);
+      background-image:
+        radial-gradient(rgba(160, 140, 115, 0.08) 1px, transparent 0),
+        radial-gradient(rgba(160, 140, 115, 0.05) 1px, transparent 0);
+      background-size: 24px 24px;
+      background-position: 0 0, 12px 12px;
+    }
+
+    /* Contenedor 3D del sobre */
+    .envelope-wrapper {
+      perspective: 1400px;
+      cursor: pointer;
+      transition: transform 0.4s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .envelope-wrapper:hover {
+      transform: translateY(-6px);
+    }
+
+    .envelope-box {
+      position: relative;
+      width: 100%;
+      max-width: 520px;
+      aspect-ratio: 16 / 10.5;
+      background: #F4ECE1;
+      border-radius: 16px;
+      box-shadow:
+        0 25px 60px -12px rgba(45, 32, 18, 0.25),
+        0 4px 16px rgba(45, 32, 18, 0.08),
+        inset 0 0 0 1px rgba(180, 155, 120, 0.35);
+      overflow: visible;
+    }
+
+    /* Solapa superior del sobre */
+    .envelope-flap {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 58%;
+      background: linear-gradient(180deg, #EBE0D0 0%, #DFD1BE 100%);
+      clip-path: polygon(0 0, 100% 0, 50% 100%);
+      transform-origin: top center;
+      transition: transform 0.85s cubic-bezier(0.4, 0, 0.2, 1), z-index 0.3s;
+      z-index: 4;
+      border-top-left-radius: 16px;
+      border-top-right-radius: 16px;
+      box-shadow: 0 6px 15px rgba(0,0,0,0.08);
+    }
+
+    .envelope-wrapper.opened .envelope-flap {
+      transform: rotateX(180deg);
+      z-index: 1;
+    }
+
+    /* Bolsillo frontal del sobre */
+    .envelope-pocket {
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(165deg, #F9F4EC 0%, #EFE5D6 100%);
+      clip-path: polygon(0 0, 50% 54%, 100% 0, 100% 100%, 0 100%);
+      border-radius: 16px;
+      z-index: 3;
+      box-shadow: inset 0 -2px 10px rgba(120, 95, 65, 0.08);
+    }
+
+    /* Sello de lacre rojo/dorado con corazón pixelado */
+    .wax-seal {
+      position: absolute;
+      top: 52%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      width: 78px;
+      height: 78px;
+      border-radius: 9999px;
+      background: radial-gradient(circle at 32% 30%, #C92A2A 0%, #8E1616 70%, #630D0D 100%);
+      box-shadow:
+        0 8px 20px rgba(110, 15, 15, 0.45),
+        inset 0 2px 4px rgba(255, 215, 160, 0.45),
+        0 0 0 4px rgba(212, 175, 55, 0.55);
+      z-index: 5;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: transform 0.5s ease, opacity 0.45s ease;
+    }
+
+    .envelope-wrapper:hover .wax-seal {
+      transform: translate(-50%, -50%) scale(1.07);
+    }
+
+    .envelope-wrapper.opened .wax-seal {
+      transform: translate(-50%, -50%) scale(1.4);
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    /* Carta desplegada */
+    .letter-sheet {
+      animation: unfoldLetter 0.95s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+
+    @keyframes unfoldLetter {
+      0% {
+        opacity: 0;
+        transform: translateY(45px) scale(0.96);
+      }
+      100% {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+      }
+    }
+
+    /* Tarjetas Polaroid curadas */
+    .polaroid-card {
+      background: #FFFFFF;
+      padding: 12px 12px 20px 12px;
+      border-radius: 10px;
+      box-shadow:
+        0 12px 28px -6px rgba(30, 24, 18, 0.14),
+        0 2px 6px rgba(30, 24, 18, 0.06),
+        0 0 0 1px rgba(0, 0, 0, 0.04);
+      transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.35s ease;
+      cursor: zoom-in;
+    }
+
+    .polaroid-card:hover {
+      transform: translateY(-8px) rotate(0deg) scale(1.03) !important;
+      box-shadow:
+        0 22px 40px -8px rgba(30, 24, 18, 0.22),
+        0 0 0 2px rgba(212, 175, 55, 0.45);
+      z-index: 10;
+    }
+
+    .polaroid-photo {
+      width: 100%;
+      aspect-ratio: 3 / 5;
+      object-fit: contain;
+      object-position: center;
+      border-radius: 6px;
+      background-color: #EDE6DA;
+    }
+
+    /* Canvas de confeti */
+    #confettiCanvas {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 60;
+    }
+
+    #act1-game > header {
+      padding-top: max(0.75rem, env(safe-area-inset-top));
+    }
+
+    .touch-controls {
+      padding-bottom: max(1.25rem, env(safe-area-inset-bottom));
+    }
+
+    button:focus-visible,
+    [role="button"]:focus-visible,
+    .polaroid-card:focus-visible {
+      outline: 3px solid #fbd000;
+      outline-offset: 4px;
+    }
+
+    #modalImg {
+      max-height: 72vh;
+      max-height: 76dvh;
+      object-fit: contain;
+    }
+
+    @media (pointer: coarse) {
+      .touch-controls {
+        display: flex !important;
+      }
+
+      #act1-game .desktop-controls {
+        display: none !important;
+      }
+
+      .polaroid-card:hover {
+        transform: none !important;
+      }
+
+      .envelope-wrapper:hover {
+        transform: none;
+      }
+    }
+
+    @media (pointer: coarse) and (orientation: landscape) {
+      #gameHintBanner {
+        display: none;
+      }
+
+      .touch-controls {
+        position: absolute;
+        inset-inline: 0;
+        bottom: max(0.5rem, env(safe-area-inset-bottom));
+        z-index: 40;
+        padding: 0 1rem;
+        pointer-events: none;
+      }
+
+      .touch-controls > * {
+        pointer-events: auto;
+      }
+
+      .retro-btn {
+        width: 3.5rem;
+        height: 3.5rem;
+      }
+
+      #touchJump {
+        width: auto;
+        min-width: 7rem;
+        padding-inline: 1rem;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *,
+      *::before,
+      *::after {
+        scroll-behavior: auto !important;
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Canvas global para confeti y fuegos artificiales -->
+  <canvas id="confettiCanvas"></canvas>
+
+  <!-- =========================================================
+       ACTO 1: MINIJUEGO RETRO ESTILO MARIO BROS (MUNDO 1-1)
+       ========================================================= -->
+  <section id="act1-game" aria-label="Minijuego de cumpleaños Mundo 1-1">
+    <!-- HUD Superior Estilo Arcade -->
+    <header class="w-full px-3 sm:px-6 pt-3 pb-2 flex flex-wrap items-center justify-between gap-2 z-30 pointer-events-auto">
+      <div class="flex items-center gap-3 sm:gap-7 bg-black/45 backdrop-blur-md text-white px-3.5 sm:px-5 py-2.5 rounded-2xl border-2 border-white/25 shadow-lg">
+        <div>
+          <div class="font-pixel text-[9px] sm:text-[11px] text-[#FBD000] tracking-wider">NUNU</div>
+          <div id="hudScore" class="font-pixel text-xs sm:text-sm mt-0.5">000100</div>
+        </div>
+        <div>
+          <div class="font-pixel text-[9px] sm:text-[11px] text-[#FBD000] tracking-wider">MONEDAS</div>
+          <div class="font-pixel text-xs sm:text-sm mt-0.5 flex items-center gap-1.5">
+            <span class="inline-block w-2.5 h-3.5 bg-[#FBD000] rounded-full border border-amber-700"></span>
+            <span id="hudCoins">x00</span>
+          </div>
+        </div>
+        <div>
+          <div class="font-pixel text-[9px] sm:text-[11px] text-[#7CFC00] tracking-wider">RECUERDOS</div>
+          <div id="hudMemories" class="font-pixel text-xs sm:text-sm mt-0.5">0/3</div>
+        </div>
+        <div class="hidden md:block">
+          <div class="font-pixel text-[9px] sm:text-[11px] text-sky-200 tracking-wider">MUNDO</div>
+          <div class="font-pixel text-xs sm:text-sm mt-0.5">1-1</div>
+        </div>
+      </div>
+
+      <!-- Botones de Audio y Saltar a la Carta -->
+      <div class="flex items-center gap-2">
+        <button id="btnToggleAudio" type="button"
+          class="bg-black/45 hover:bg-black/65 text-white px-3 py-2.5 rounded-xl border-2 border-white/25 text-xs sm:text-sm font-semibold flex items-center gap-1.5 shadow-md transition cursor-pointer"
+          title="Activar o silenciar sonido retro">
+          <span id="audioIcon">🔊</span>
+          <span class="hidden sm:inline" id="audioLabel">Sonido</span>
+        </button>
+
+        <button id="btnSkipToLetter" type="button"
+          class="bg-white/90 hover:bg-white text-stone-900 px-3.5 py-2.5 rounded-xl border-2 border-amber-400 text-xs sm:text-sm font-bold shadow-md transition cursor-pointer">
+          Saltar a la carta →
+        </button>
+      </div>
+    </header>
+
+    <!-- Banner de instrucción inicial sutil -->
+    <div id="gameHintBanner" class="mx-auto mt-1 px-4 py-1.5 bg-black/55 text-white rounded-full text-[11px] sm:text-xs font-medium tracking-wide backdrop-blur-sm border border-white/20 z-20 text-center max-w-[92vw]">
+      🎮 Golpea los <span class="text-[#FBD000] font-bold">3 bloques [?]</span> para descubrir tus recuerdos y llega al <span class="text-emerald-300 font-bold">Castillo</span>
+    </div>
+
+    <!-- Lienzo Principal del Juego -->
+    <div class="relative flex-1 w-full overflow-hidden">
+      <canvas id="gameCanvas"></canvas>
+
+      <!-- Popup flotante cuando Nunu golpea un Bloque Sorpresa ? -->
+      <div id="memoryPopup" class="hidden fixed top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 z-40 w-[86vw] max-w-[330px] bg-[#FDFBF7] rounded-2xl p-3.5 text-center memory-popup">
+        <div class="inline-block px-2.5 py-1 rounded-full bg-amber-100 text-amber-800 font-pixel text-[9px] mb-2">
+          ★ BLOQUE DESBLOQUEADO ★
+        </div>
+        <div class="w-full aspect-[4/4.3] rounded-xl overflow-hidden bg-stone-200 mb-2.5 border border-stone-200">
+          <img id="popupMemoryImg" src="" alt="Recuerdo de Nunu" class="w-full h-full object-cover object-top" />
+        </div>
+        <p id="popupMemoryTitle" class="font-editorial font-bold text-base sm:text-lg text-stone-900 leading-snug"></p>
+        <p class="text-xs text-stone-500 mt-1">¡Sigue avanzando hacia la meta!</p>
+      </div>
+    </div>
+
+    <!-- Controles Táctiles para Móvil / Tablet (y clic opcional) -->
+    <div class="touch-controls w-full px-4 pb-5 pt-2 flex items-center justify-between z-30 md:hidden">
+      <div class="flex items-center gap-3">
+        <button id="touchLeft" type="button" aria-label="Mover izquierda"
+          class="retro-btn w-16 h-16 rounded-2xl flex items-center justify-center text-white text-2xl font-bold select-none">
+          ◀
+        </button>
+        <button id="touchRight" type="button" aria-label="Mover derecha"
+          class="retro-btn w-16 h-16 rounded-2xl flex items-center justify-center text-white text-2xl font-bold select-none">
+          ▶
+        </button>
+      </div>
+
+      <button id="touchJump" type="button" aria-label="Saltar"
+        class="retro-btn px-6 h-16 rounded-2xl flex items-center justify-center text-white font-pixel text-xs tracking-wider select-none bg-red-600/75 border-white">
+        SALTAR ▲
+      </button>
+    </div>
+
+    <!-- Pie de controles en escritorio -->
+    <div class="desktop-controls hidden md:flex justify-center pb-3 text-white/90 text-xs font-medium tracking-wide drop-shadow">
+      Controles: <span class="mx-1.5 px-2 py-0.5 bg-black/35 rounded font-mono">◀ ▶</span> o <span class="mx-1.5 px-2 py-0.5 bg-black/35 rounded font-mono">A / D</span> para caminar • <span class="mx-1.5 px-2 py-0.5 bg-black/35 rounded font-mono">ESPACIO / W / ▲</span> para saltar
+    </div>
+  </section>
+
+  <!-- =========================================================
+       ACTO 2: SOBRE INTERACTIVO Y CARTA DE CUMPLEAÑOS
+       ========================================================= -->
+  <main id="act2-letter-stage" class="flex-col items-center justify-center px-4 py-10 sm:py-14">
+
+    <!-- VISTA 2A: SOBRE CERRADO CON SELLO DE LACRE -->
+    <div id="envelopeView" class="w-full max-w-xl flex flex-col items-center text-center my-auto">
+      <div class="mb-6 inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-amber-100/90 border border-amber-300/80 shadow-sm">
+        <span class="font-pixel text-[9px] sm:text-[10px] text-amber-900">★ NIVEL 1-1 COMPLETADO ★</span>
+      </div>
+
+      <h1 class="font-editorial text-3xl sm:text-4xl md:text-5xl font-bold text-stone-900 mb-3 tracking-tight">
+        Tienes un mensaje especial
+      </h1>
+      <p class="text-stone-600 text-sm sm:text-base max-w-md mb-8">
+        Has llegado al castillo, Nunu. Hay una carta guardada especialmente para ti en este día.
+      </p>
+
+      <!-- Sobre Interactivo 3D -->
+      <div id="envelopeTrigger" class="envelope-wrapper w-full max-w-[500px] mx-auto select-none" role="button" tabindex="0" aria-label="Abrir carta de cumpleaños de Tío Santiago">
+        <div class="envelope-box mx-auto">
+          <!-- Solapa superior -->
+          <div class="envelope-flap"></div>
+
+          <!-- Bolsillo frontal -->
+          <div class="envelope-pocket flex flex-col justify-end p-6 sm:p-8 text-left">
+            <div class="border-t border-stone-300/70 pt-4 flex flex-col sm:flex-row sm:items-end justify-between gap-2">
+              <div>
+                <p class="text-[11px] uppercase tracking-[0.2em] text-stone-500 font-semibold">Para</p>
+                <p class="font-editorial text-lg sm:text-xl font-bold text-stone-900">Nunu — Mi primera sobrina</p>
+              </div>
+              <div class="sm:text-right">
+                <p class="text-[11px] uppercase tracking-[0.2em] text-stone-500 font-semibold">De</p>
+                <p class="font-editorial italic text-base sm:text-lg text-stone-800">Tío Santiago</p>
+              </div>
+            </div>
+          </div>
+
+          <!-- Sello de lacre con corazón pixelado -->
+          <div class="wax-seal" title="Haz clic para romper el sello">
+            <!-- Corazón 8-bit SVG -->
+            <svg width="34" height="32" viewBox="0 0 16 15" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+              <path d="M2 1H6V2H7V3H9V2H10V1H14V2H15V3H16V7H15V9H14V10H13V11H12V12H11V13H10V14H9V15H7V14H6V13H5V12H4V11H3V10H2V9H1V7H0V3H1V2H2V1Z" fill="#FBD000"/>
+              <path d="M2 2H4V3H3V5H2V2Z" fill="#FFF7CC"/>
+            </svg>
+          </div>
+        </div>
+
+        <div class="mt-6 inline-flex items-center gap-2 text-stone-700 font-semibold text-sm bg-white/80 px-5 py-2.5 rounded-full shadow-sm border border-stone-200/80 animate-bounce">
+          <span>✉️ Haz clic en el sobre para abrir tu carta</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- VISTA 2B: CARTA DESPLEGADA DE DISEÑO EDITORIAL -->
+    <article id="openedLetterView" class="hidden w-full max-w-4xl paper-texture rounded-3xl shadow-2xl border border-stone-200/90 p-6 sm:p-10 md:p-14 letter-sheet relative">
+
+      <!-- Decoración superior sutil con guiño retro -->
+      <div class="flex flex-wrap items-center justify-between gap-3 pb-6 mb-8 border-b border-stone-200/80">
+        <span class="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-amber-100/80 text-amber-900 font-pixel text-[9px] tracking-wider">
+          ♥ EDICIÓN ESPECIAL DE CUMPLEAÑOS
+        </span>
+        <span class="text-xs uppercase tracking-[0.22em] text-stone-400 font-semibold">
+          Para mi primera sobrina
+        </span>
+      </div>
+
+      <!-- Encabezado Editorial -->
+      <header class="text-center max-w-2xl mx-auto mb-10 sm:mb-12">
+        <h1 class="font-editorial text-4xl sm:text-5xl md:text-6xl font-bold text-stone-900 leading-tight">
+          ¡Feliz Cumpleaños, Nunu!
+        </h1>
+        <p class="font-editorial italic text-lg sm:text-xl text-amber-800/90 mt-3">
+          A mi primera sobrina, mi compañera de aventuras
+        </p>
+        <div class="w-20 h-1 bg-gradient-to-r from-amber-400 via-red-500 to-amber-400 mx-auto mt-6 rounded-full"></div>
+      </header>
+
+      <!-- Galería Fotográfica Cronológica Estilo Polaroid Curado -->
+      <section aria-label="Álbum de recuerdos de Nunu" class="mb-12">
+        <div class="grid grid-cols-1 min-[360px]:grid-cols-2 lg:grid-cols-3 gap-5 sm:gap-6 items-start">
+
+          <!-- Foto 1: Bebé en piscina -->
+          <figure class="polaroid-card sm:-rotate-2" tabindex="0" role="button" aria-haspopup="dialog" aria-label="Ampliar: El comienzo de todo — Tus primeras risas" onclick="openPhotoModal('1.jpeg', 'El comienzo de todo — Tus primeras risas')">
+            <div class="relative overflow-hidden rounded-md">
+              <img src="1.jpeg" alt="Nunu de bebé riendo en la piscina" class="polaroid-photo" loading="lazy" decoding="async"
+                   onerror="this.onerror=null;this.src='recuerdo-no-disponible.svg'" />
+              <span class="absolute top-2.5 left-2.5 bg-black/55 backdrop-blur-sm text-white font-pixel text-[8px] px-2 py-1 rounded">
+                01
+              </span>
+            </div>
+            <figcaption class="mt-3.5 text-center px-1">
+              <p class="font-editorial font-semibold text-sm sm:text-base text-stone-800 leading-snug">
+                El comienzo de todo — Tus primeras risas
+              </p>
+              <span class="text-[11px] text-stone-400 mt-1 block">Toca para ampliar</span>
+            </figcaption>
+          </figure>
+
+          <!-- Foto 2: Niña con vestido blanco -->
+          <figure class="polaroid-card sm:translate-y-2" tabindex="0" role="button" aria-haspopup="dialog" aria-label="Ampliar: Tu infancia — Esa sonrisa que siempre iluminó cada día" onclick="openPhotoModal('2.jpeg', 'Tu infancia — Esa sonrisa que siempre iluminó cada día')">
+            <div class="relative overflow-hidden rounded-md">
+              <img src="2.jpeg" alt="Nunu de niña con vestido blanco sonriendo" class="polaroid-photo" loading="lazy" decoding="async"
+                   onerror="this.onerror=null;this.src='recuerdo-no-disponible.svg'" />
+              <span class="absolute top-2.5 left-2.5 bg-black/55 backdrop-blur-sm text-white font-pixel text-[8px] px-2 py-1 rounded">
+                02
+              </span>
+            </div>
+            <figcaption class="mt-3.5 text-center px-1">
+              <p class="font-editorial font-semibold text-sm sm:text-base text-stone-800 leading-snug">
+                Tu infancia — Esa sonrisa que siempre iluminó cada día
+              </p>
+              <span class="text-[11px] text-stone-400 mt-1 block">Toca para ampliar</span>
+            </figcaption>
+          </figure>
+
+          <!-- Foto 3: Joven junto a Santiago -->
+          <figure class="polaroid-card sm:rotate-2" tabindex="0" role="button" aria-haspopup="dialog" aria-label="Ampliar: Hoy — Tan grande, brillante y llena de orgullo" onclick="openPhotoModal('3.jpeg', 'Hoy — Tan grande, brillante y llena de orgullo')">
+            <div class="relative overflow-hidden rounded-md">
+              <img src="3.jpeg" alt="Nunu joven junto a su tío Santiago" class="polaroid-photo" loading="lazy" decoding="async"
+                   onerror="this.onerror=null;this.src='recuerdo-no-disponible.svg'" />
+              <span class="absolute top-2.5 left-2.5 bg-black/55 backdrop-blur-sm text-white font-pixel text-[8px] px-2 py-1 rounded">
+                03
+              </span>
+            </div>
+            <figcaption class="mt-3.5 text-center px-1">
+              <p class="font-editorial font-semibold text-sm sm:text-base text-stone-800 leading-snug">
+                Hoy — Tan grande, brillante y llena de orgullo
+              </p>
+              <span class="text-[11px] text-stone-400 mt-1 block">Toca para ampliar</span>
+            </figcaption>
+          </figure>
+
+        </div>
+      </section>
+
+      <!-- Cuerpo de la Carta Nostálgica -->
+      <section class="max-w-2xl mx-auto text-stone-700 text-base sm:text-lg leading-relaxed space-y-5 bg-white/65 p-6 sm:p-9 rounded-2xl border border-stone-200/70 shadow-inner">
+        <p class="font-editorial text-xl sm:text-2xl text-stone-900 font-semibold">
+          Querida Nunu,
+        </p>
+
+        <p>
+          Hoy celebramos tu vida, y al mirar estas fotos juntas siento cómo el tiempo pasó volando sin pedir permiso. Parece que fue ayer cuando eras apenas una bebé riendo a carcajadas en el agua, luego esa niña de sonrisa dulce con su vestido blanco, y hoy te veo convertida en la increíble mujer que eres.
+        </p>
+
+        <p class="text-stone-900 font-medium bg-amber-50/90 border-l-4 border-amber-400 pl-4 py-3 rounded-r-xl">
+          Quiero que nunca olvides algo muy especial: tú no solo fuiste mi primera sobrina… tú fuiste quien me enseñó por primera vez lo que significa ser tío. Contigo estrené ese cariño gigante, esa mezcla de orgullo, complicidad y ganas de verte conquistar cada nivel de la vida.
+        </p>
+
+        <p>
+          Gracias por llenar mi vida de luz desde el primer día. Que este nuevo año te traiga sueños cumplidos, aventuras inolvidables y toda la felicidad del mundo. Siempre voy a estar aquí, en primera fila, aplaudiendo cada uno de tus logros.
+        </p>
+
+        <div class="pt-4">
+          <p class="text-stone-600">Con todo mi amor y orgullo,</p>
+          <p class="font-editorial italic text-2xl sm:text-3xl text-stone-900 font-bold mt-1">
+            Tu tío Santiago.
+          </p>
+        </div>
+      </section>
+
+      <!-- Pie de página interactivo -->
+      <footer class="mt-10 pt-8 border-t border-stone-200/80 flex flex-col sm:flex-row items-center justify-center gap-4">
+        <button id="btnReplayGame" type="button"
+          class="w-full sm:w-auto px-6 py-3.5 rounded-xl bg-stone-900 hover:bg-stone-800 text-white font-semibold text-sm flex items-center justify-center gap-2.5 shadow-md transition cursor-pointer">
+          <span>🕹️</span>
+          <span>Volver a jugar Nivel 1-1</span>
+        </button>
+
+        <button id="btnMoreConfetti" type="button"
+          class="w-full sm:w-auto px-6 py-3.5 rounded-xl bg-amber-400 hover:bg-amber-300 text-stone-950 font-bold text-sm flex items-center justify-center gap-2.5 shadow-md transition cursor-pointer">
+          <span>🎉</span>
+          <span>Celebrar con más confeti</span>
+        </button>
+      </footer>
+    </article>
+  </main>
+
+  <!-- Modal Lightbox para ampliar las fotos Polaroid -->
+  <div id="photoModal" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4" role="dialog" aria-modal="true" aria-label="Foto de Nunu ampliada" onclick="closePhotoModal()">
+    <div class="bg-white p-3 sm:p-4 rounded-2xl max-w-lg w-full shadow-2xl relative" onclick="event.stopPropagation()">
+      <button type="button" onclick="closePhotoModal()" aria-label="Cerrar imagen"
+        class="absolute -top-3 -right-3 w-10 h-10 rounded-full bg-stone-900 text-white font-bold shadow-lg flex items-center justify-center hover:bg-red-600 transition cursor-pointer">
+        ✕
+      </button>
+      <img id="modalImg" src="" alt="Foto ampliada de Nunu" class="w-full max-h-[72vh] object-cover object-top rounded-xl bg-stone-100" />
+      <p id="modalCaption" class="font-editorial text-center text-base sm:text-lg font-semibold text-stone-900 mt-3 px-2"></p>
+    </div>
+  </div>
+
+  <!-- =========================================================
+       JAVASCRIPT: AUDIO RETRO, MOTOR DEL JUEGO Y TRANSICIONES
+       ========================================================= -->
+  <script>
+    /* ---------------------------------------------------------
+       1. SINTETIZADOR DE SONIDOS RETRO 8-BIT (WEB AUDIO API)
+       --------------------------------------------------------- */
+    class RetroAudio {
+      constructor() {
+        this.ctx = null;
+        this.muted = false;
+      }
+
+      init() {
+        if (!this.ctx) {
+          const AudioCtx = window.AudioContext || window.webkitAudioContext;
+          if (AudioCtx) {
+            this.ctx = new AudioCtx();
+          }
+        }
+        if (this.ctx && this.ctx.state === 'suspended') {
+          this.ctx.resume();
+        }
+      }
+
+      playTone(freqStart, freqEnd, duration, type = 'square', volume = 0.12, delay = 0) {
+        if (this.muted) return;
+        this.init();
+        if (!this.ctx) return;
+
+        const now = this.ctx.currentTime + delay;
+        const osc = this.ctx.createOscillator();
+        const gain = this.ctx.createGain();
+
+        osc.type = type;
+        osc.frequency.setValueAtTime(freqStart, now);
+        if (freqEnd !== freqStart) {
+          osc.frequency.exponentialRampToValueAtTime(freqEnd, now + duration);
+        }
+
+        gain.gain.setValueAtTime(volume, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + duration);
+
+        osc.connect(gain);
+        gain.connect(this.ctx.destination);
+
+        osc.start(now);
+        osc.stop(now + duration);
+      }
+
+      jump() {
+        this.playTone(220, 580, 0.16, 'square', 0.1);
+      }
+
+      coin() {
+        this.playTone(987.77, 987.77, 0.08, 'square', 0.11, 0);
+        this.playTone(1318.51, 1318.51, 0.25, 'square', 0.11, 0.08);
+      }
+
+      blockHit() {
+        this.playTone(320, 640, 0.12, 'triangle', 0.16, 0);
+        this.playTone(784, 1046, 0.24, 'square', 0.12, 0.1);
+      }
+
+      bump() {
+        this.playTone(140, 90, 0.09, 'triangle', 0.12);
+      }
+
+      fanfare() {
+        const notes = [
+          { f: 523.25, d: 0.12, t: 0.00 }, // C5
+          { f: 659.25, d: 0.12, t: 0.13 }, // E5
+          { f: 783.99, d: 0.12, t: 0.26 }, // G5
+          { f: 1046.50, d: 0.28, t: 0.39 }, // C6
+          { f: 783.99, d: 0.14, t: 0.70 }, // G5
+          { f: 1046.50, d: 0.45, t: 0.86 }  // C6
+        ];
+        notes.forEach(n => this.playTone(n.f, n.f, n.d, 'square', 0.13, n.t));
+      }
+
+      sealOpen() {
+        this.playTone(440, 660, 0.15, 'sine', 0.12, 0);
+        this.playTone(660, 880, 0.25, 'triangle', 0.12, 0.12);
+      }
+    }
+
+    const sfx = new RetroAudio();
+
+    const btnToggleAudio = document.getElementById('btnToggleAudio');
+    const audioIcon = document.getElementById('audioIcon');
+    const audioLabel = document.getElementById('audioLabel');
+
+    btnToggleAudio.addEventListener('click', () => {
+      sfx.muted = !sfx.muted;
+      audioIcon.textContent = sfx.muted ? '🔇' : '🔊';
+      if (audioLabel) audioLabel.textContent = sfx.muted ? 'Silencio' : 'Sonido';
+      if (!sfx.muted) sfx.coin();
+    });
+
+    /* ---------------------------------------------------------
+       2. SISTEMA DE CONFETI CELEBRATORIO
+       --------------------------------------------------------- */
+    const confettiCanvas = document.getElementById('confettiCanvas');
+    const cCtx = confettiCanvas.getContext('2d');
+    let confettiParticles = [];
+    let confettiAnimId = null;
+    let confettiWidth = 0;
+    let confettiHeight = 0;
+    let confettiPixelRatio = 1;
+
+    function resizeConfetti() {
+      confettiWidth = window.innerWidth;
+      confettiHeight = window.innerHeight;
+      confettiPixelRatio = Math.min(window.devicePixelRatio || 1, 2);
+      confettiCanvas.width = Math.round(confettiWidth * confettiPixelRatio);
+      confettiCanvas.height = Math.round(confettiHeight * confettiPixelRatio);
+      cCtx.setTransform(confettiPixelRatio, 0, 0, confettiPixelRatio, 0, 0);
+    }
+    window.addEventListener('resize', resizeConfetti);
+    resizeConfetti();
+
+    function launchConfetti(count = 110) {
+      const colors = ['#FBD000', '#E52521', '#43B047', '#5C94FC', '#FF6B6B', '#FFD166', '#FFFFFF'];
+      for (let i = 0; i < count; i++) {
+        confettiParticles.push({
+          x: Math.random() * confettiWidth,
+          y: -20 - Math.random() * 140,
+          w: 7 + Math.random() * 7,
+          h: 5 + Math.random() * 6,
+          color: colors[Math.floor(Math.random() * colors.length)],
+          vx: (Math.random() - 0.5) * 4.5,
+          vy: 2.5 + Math.random() * 4.2,
+          rot: Math.random() * Math.PI * 2,
+          vRot: (Math.random() - 0.5) * 0.18
+        });
+      }
+      if (!confettiAnimId) animateConfetti();
+    }
+
+    function animateConfetti() {
+      cCtx.clearRect(0, 0, confettiWidth, confettiHeight);
+      confettiParticles.forEach(p => {
+        p.x += p.vx;
+        p.y += p.vy;
+        p.rot += p.vRot;
+        p.vy += 0.04;
+
+        cCtx.save();
+        cCtx.translate(p.x, p.y);
+        cCtx.rotate(p.rot);
+        cCtx.fillStyle = p.color;
+        cCtx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h);
+        cCtx.restore();
+      });
+
+      confettiParticles = confettiParticles.filter(p => p.y < confettiHeight + 40);
+      if (confettiParticles.length > 0) {
+        confettiAnimId = requestAnimationFrame(animateConfetti);
+      } else {
+        confettiAnimId = null;
+      }
+    }
+
+    /* ---------------------------------------------------------
+       3. MOTOR DEL MINIJUEGO RETRO (MUNDO 1-1)
+       --------------------------------------------------------- */
+    const canvas = document.getElementById('gameCanvas');
+    const ctx = canvas.getContext('2d');
+    let gameViewportWidth = 0;
+    let gameViewportHeight = 0;
+    let gamePixelRatio = 1;
+
+    const hudScore = document.getElementById('hudScore');
+    const hudCoins = document.getElementById('hudCoins');
+    const hudMemories = document.getElementById('hudMemories');
+    const memoryPopup = document.getElementById('memoryPopup');
+    const popupMemoryImg = document.getElementById('popupMemoryImg');
+    const popupMemoryTitle = document.getElementById('popupMemoryTitle');
+
+    let popupTimeout = null;
+    let gameActive = true;
+    let levelCompleted = false;
+    let gameFinishTimer = null;
+    let stageTransitionTimer = null;
+    let stageTransitioning = false;
+
+    // Datos de los 3 bloques sorpresa
+    const MEMORIES_DATA = [
+      {
+        img: '1.jpeg',
+        title: 'Recuerdo 1/3: Tus primeras risas'
+      },
+      {
+        img: '2.jpeg',
+        title: 'Recuerdo 2/3: Creciendo con alegría'
+      },
+      {
+        img: '3.jpeg',
+        title: 'Recuerdo 3/3: ¡Toda una estrella!'
+      }
+    ];
+
+    // Controles
+    const keys = { left: false, right: false, jump: false };
+
+    window.addEventListener('keydown', (e) => {
+      if (!gameActive) return;
+      if (['ArrowLeft', 'ArrowRight', 'ArrowUp', 'Space'].includes(e.code)) e.preventDefault();
+      if (e.code === 'ArrowLeft' || e.code === 'KeyA') keys.left = true;
+      if (e.code === 'ArrowRight' || e.code === 'KeyD') keys.right = true;
+      if (e.code === 'Space' || e.code === 'ArrowUp' || e.code === 'KeyW') {
+        if (!keys.jump) playerJump();
+        keys.jump = true;
+      }
+    });
+
+    window.addEventListener('keyup', (e) => {
+      if (e.code === 'ArrowLeft' || e.code === 'KeyA') keys.left = false;
+      if (e.code === 'ArrowRight' || e.code === 'KeyD') keys.right = false;
+      if (e.code === 'Space' || e.code === 'ArrowUp' || e.code === 'KeyW') keys.jump = false;
+    });
+
+    function releaseGameKeys() {
+      keys.left = false;
+      keys.right = false;
+      keys.jump = false;
+      document.querySelectorAll('.retro-btn.pressed').forEach(button => button.classList.remove('pressed'));
+    }
+
+    window.addEventListener('blur', releaseGameKeys);
+    document.addEventListener('visibilitychange', () => {
+      if (document.hidden) releaseGameKeys();
+    });
+
+    // Enlazar botones táctiles
+    function bindTouchButton(btnId, keyName, onPressAction = null) {
+      const el = document.getElementById(btnId);
+      if (!el) return;
+
+      const start = (e) => {
+        if (e.button !== undefined && e.button !== 0) return;
+        e.preventDefault();
+        if (el.setPointerCapture && e.pointerId !== undefined) {
+          el.setPointerCapture(e.pointerId);
+        }
+        el.classList.add('pressed');
+        if (onPressAction && !keys[keyName]) onPressAction();
+        keys[keyName] = true;
+      };
+      const end = (e) => {
+        e.preventDefault();
+        el.classList.remove('pressed');
+        keys[keyName] = false;
+      };
+
+      el.addEventListener('pointerdown', start);
+      el.addEventListener('pointerup', end);
+      el.addEventListener('pointercancel', end);
+      el.addEventListener('lostpointercapture', end);
+    }
+
+    bindTouchButton('touchLeft', 'left');
+    bindTouchButton('touchRight', 'right');
+    bindTouchButton('touchJump', 'jump', () => playerJump());
+
+    // Dimensiones lógicas del mundo
+    const WORLD_WIDTH = 3400;
+    let groundY = 420;
+
+    // Estado del jugador (Nunu)
+    const player = {
+      x: 90,
+      y: 250,
+      w: 36,
+      h: 46,
+      vx: 0,
+      vy: 0,
+      speed: 4.8,
+      jumpPower: -13.2,
+      grounded: false,
+      facing: 1,
+      walkFrame: 0
+    };
+
+    let cameraX = 0;
+    let score = 100;
+    let coinsCount = 0;
+    let memoriesFound = 0;
+    let frameTick = 0;
+
+    // Elementos del nivel
+    let blocks = [];
+    let pipes = [];
+    let coins = [];
+    let floatingParticles = [];
+    let clouds = [];
+    let hills = [];
+    let flagPole = { x: 3020, y: 0, h: 250, flagY: 0, reached: false };
+    let castle = { x: 3130, y: 0, w: 170, h: 170 };
+
+    function getGroundY() {
+      return Math.max(1, Math.min(gameViewportHeight - 36, Math.max(170, gameViewportHeight - 76)));
+    }
+
+    function buildLevel() {
+      groundY = getGroundY();
+
+      player.x = 90;
+      player.y = groundY - player.h;
+      player.vx = 0;
+      player.vy = 0;
+      player.grounded = true;
+      player.facing = 1;
+
+      cameraX = 0;
+      score = 100;
+      coinsCount = 0;
+      memoriesFound = 0;
+      levelCompleted = false;
+      gameActive = true;
+      updateHUD();
+
+      const blockHeight1 = groundY - 125;
+      const blockHeight2 = groundY - 220;
+
+      // Bloques de ladrillo y los 3 Bloques Sorpresa "?" especiales
+      blocks = [
+        // Zona 1: Bloque Sorpresa 1 (fácil de alcanzar)
+        { x: 320, y: blockHeight1, w: 44, h: 44, type: 'brick', bumpY: 0 },
+        { x: 364, y: blockHeight1, w: 44, h: 44, type: 'question', memoryIdx: 0, hit: false, bumpY: 0 },
+        { x: 408, y: blockHeight1, w: 44, h: 44, type: 'brick', bumpY: 0 },
+
+        // Escalón de ladrillos tras la primera tubería
+        { x: 860, y: blockHeight1, w: 44, h: 44, type: 'brick', bumpY: 0 },
+        { x: 904, y: blockHeight1, w: 44, h: 44, type: 'brick', bumpY: 0 },
+
+        // Zona 2: Bloque Sorpresa 2
+        { x: 1180, y: blockHeight1, w: 44, h: 44, type: 'brick', bumpY: 0 },
+        { x: 1224, y: blockHeight1, w: 44, h: 44, type: 'question', memoryIdx: 1, hit: false, bumpY: 0 },
+        { x: 1268, y: blockHeight1, w: 44, h: 44, type: 'brick', bumpY: 0 },
+        { x: 1224, y: blockHeight2, w: 44, h: 44, type: 'brick', bumpY: 0 },
+
+        // Zona intermedia
+        { x: 1750, y: blockHeight1, w: 44, h: 44, type: 'brick', bumpY: 0 },
+        { x: 1794, y: blockHeight1, w: 44, h: 44, type: 'brick', bumpY: 0 },
+        { x: 1838, y: blockHeight1, w: 44, h: 44, type: 'brick', bumpY: 0 },
+
+        // Zona 3: Bloque Sorpresa 3
+        { x: 2220, y: blockHeight1, w: 44, h: 44, type: 'brick', bumpY: 0 },
+        { x: 2264, y: blockHeight1, w: 44, h: 44, type: 'question', memoryIdx: 2, hit: false, bumpY: 0 },
+        { x: 2308, y: blockHeight1, w: 44, h: 44, type: 'brick', bumpY: 0 },
+
+        // Escalera final clásica antes de la bandera
+        { x: 2660, y: groundY - 44, w: 44, h: 44, type: 'stone', bumpY: 0 },
+        { x: 2704, y: groundY - 44, w: 44, h: 44, type: 'stone', bumpY: 0 },
+        { x: 2704, y: groundY - 88, w: 44, h: 44, type: 'stone', bumpY: 0 },
+        { x: 2748, y: groundY - 44, w: 44, h: 44, type: 'stone', bumpY: 0 },
+        { x: 2748, y: groundY - 88, w: 44, h: 44, type: 'stone', bumpY: 0 },
+        { x: 2748, y: groundY - 132, w: 44, h: 44, type: 'stone', bumpY: 0 }
+      ];
+
+      // Tuberías verdes decorativas y saltables
+      pipes = [
+        { x: 640, y: groundY - 74, w: 66, h: 74 },
+        { x: 1510, y: groundY - 96, w: 66, h: 96 },
+        { x: 2020, y: groundY - 78, w: 66, h: 78 }
+      ];
+
+      // Monedas doradas repartidas por el nivel
+      coins = [
+        { x: 220, y: groundY - 55, collected: false },
+        { x: 260, y: groundY - 55, collected: false },
+        { x: 520, y: groundY - 110, collected: false },
+        { x: 560, y: groundY - 135, collected: false },
+        { x: 600, y: groundY - 110, collected: false },
+        { x: 872, y: blockHeight1 - 45, collected: false },
+        { x: 916, y: blockHeight1 - 45, collected: false },
+        { x: 1050, y: groundY - 55, collected: false },
+        { x: 1090, y: groundY - 55, collected: false },
+        { x: 1380, y: groundY - 115, collected: false },
+        { x: 1420, y: groundY - 135, collected: false },
+        { x: 1762, y: blockHeight1 - 45, collected: false },
+        { x: 1806, y: blockHeight1 - 45, collected: false },
+        { x: 1850, y: blockHeight1 - 45, collected: false },
+        { x: 2450, y: groundY - 55, collected: false },
+        { x: 2495, y: groundY - 55, collected: false },
+        { x: 2540, y: groundY - 55, collected: false }
+      ];
+
+      // Nubes y colinas de fondo
+      clouds = [];
+      for (let i = 0; i < 14; i++) {
+        clouds.push({
+          x: i * 280 + 80,
+          y: 55 + (i % 3) * 45,
+          scale: 0.85 + (i % 3) * 0.25,
+          speed: 0.25 + (i % 2) * 0.15
+        });
+      }
+
+      hills = [];
+      for (let i = 0; i < 10; i++) {
+        hills.push({
+          x: i * 390 + 40,
+          w: 170 + (i % 2) * 70,
+          h: 75 + (i % 3) * 30
+        });
+      }
+
+      flagPole = {
+        x: 2980,
+        y: groundY - 250,
+        h: 250,
+        flagY: groundY - 235,
+        reached: false
+      };
+
+      castle = {
+        x: 3090,
+        y: groundY - 168,
+        w: 176,
+        h: 168
+      };
+    }
+
+    function resizeCanvas() {
+      const container = canvas.parentElement;
+      const bounds = container.getBoundingClientRect();
+      if (!bounds.width || !bounds.height) return;
+
+      const oldViewportHeight = gameViewportHeight;
+      gameViewportWidth = bounds.width;
+      gameViewportHeight = bounds.height;
+      gamePixelRatio = Math.min(window.devicePixelRatio || 1, 2);
+      canvas.width = Math.round(gameViewportWidth * gamePixelRatio);
+      canvas.height = Math.round(gameViewportHeight * gamePixelRatio);
+      ctx.setTransform(gamePixelRatio, 0, 0, gamePixelRatio, 0, 0);
+      ctx.imageSmoothingEnabled = false;
+      const oldGround = groundY;
+      groundY = getGroundY();
+      const diff = oldViewportHeight ? groundY - oldGround : 0;
+
+      if (blocks.length > 0) {
+        player.y += diff;
+        blocks.forEach(b => b.y += diff);
+        pipes.forEach(p => p.y += diff);
+        coins.forEach(c => c.y += diff);
+        flagPole.y = groundY - flagPole.h;
+        if (!flagPole.reached) flagPole.flagY = flagPole.y + 15;
+        castle.y = groundY - castle.h;
+      }
+    }
+
+    window.addEventListener('resize', resizeCanvas);
+
+    function playerJump() {
+      if (!gameActive || levelCompleted) return;
+      if (player.grounded) {
+        player.vy = player.jumpPower;
+        player.grounded = false;
+        sfx.jump();
+      }
+    }
+
+    function updateHUD() {
+      hudScore.textContent = String(score).padStart(6, '0');
+      hudCoins.textContent = 'x' + String(coinsCount).padStart(2, '0');
+      hudMemories.textContent = `${memoriesFound}/3`;
+    }
+
+    function showMemoryCard(idx) {
+      const data = MEMORIES_DATA[idx];
+      if (!data) return;
+
+      popupMemoryImg.src = data.img;
+      popupMemoryImg.onerror = () => {
+        popupMemoryImg.onerror = null;
+        popupMemoryImg.src = 'recuerdo-no-disponible.svg';
+      };
+      popupMemoryTitle.textContent = data.title;
+
+      memoryPopup.classList.remove('hidden');
+      if (popupTimeout) clearTimeout(popupTimeout);
+      popupTimeout = setTimeout(() => {
+        memoryPopup.classList.add('hidden');
+      }, 3600);
+    }
+
+    function spawnSparkles(x, y, color = '#FBD000') {
+      for (let i = 0; i < 10; i++) {
+        floatingParticles.push({
+          x,
+          y,
+          vx: (Math.random() - 0.5) * 6,
+          vy: -2 - Math.random() * 5,
+          life: 28,
+          color
+        });
+      }
+    }
+
+    function checkAABB(a, b) {
+      return (
+        a.x < b.x + b.w &&
+        a.x + a.w > b.x &&
+        a.y < b.y + b.h &&
+        a.y + a.h > b.y
+      );
+    }
+
+    function updateGame() {
+      if (!gameActive) return;
+      frameTick++;
+
+      // Mover nubes suavemente
+      clouds.forEach(c => {
+        c.x -= c.speed;
+        if (c.x < -160) c.x = WORLD_WIDTH + 100;
+      });
+
+      // Animación de rebote de bloques golpeados
+      blocks.forEach(b => {
+        if (b.bumpY < 0) {
+          b.bumpY += 1.5;
+          if (b.bumpY > 0) b.bumpY = 0;
+        }
+      });
+
+      // Partículas
+      floatingParticles.forEach(p => {
+        p.x += p.vx;
+        p.y += p.vy;
+        p.vy += 0.25;
+        p.life--;
+      });
+      floatingParticles = floatingParticles.filter(p => p.life > 0);
+
+      // Si ya tocó la bandera, animación automática hacia el castillo
+      if (levelCompleted) {
+        if (flagPole.flagY < groundY - 46) {
+          flagPole.flagY += 4.5;
+        }
+        if (player.y + player.h < groundY) {
+          player.y += 4;
+        } else {
+          player.y = groundY - player.h;
+          if (player.x < castle.x + castle.w / 2 - 14) {
+            player.x += 3.2;
+            player.walkFrame += 0.25;
+          }
+        }
+        return;
+      }
+
+      // Movimiento horizontal del jugador
+      if (keys.left) {
+        player.vx = -player.speed;
+        player.facing = -1;
+        player.walkFrame += 0.22;
+      } else if (keys.right) {
+        player.vx = player.speed;
+        player.facing = 1;
+        player.walkFrame += 0.22;
+      } else {
+        player.vx *= 0.72;
+        if (Math.abs(player.vx) < 0.1) player.vx = 0;
+        player.walkFrame = 0;
+      }
+
+      player.x += player.vx;
+      if (player.x < 12) player.x = 12;
+      if (player.x > WORLD_WIDTH - 80) player.x = WORLD_WIDTH - 80;
+
+      // Colisiones horizontales con bloques y tuberías
+      const solids = [...blocks, ...pipes];
+      for (const s of solids) {
+        if (checkAABB(player, s)) {
+          if (player.vx > 0) player.x = s.x - player.w;
+          else if (player.vx < 0) player.x = s.x + s.w;
+        }
+      }
+
+      // Gravedad y movimiento vertical
+      const gravity = 0.62;
+      player.vy += gravity;
+      if (player.vy > 14) player.vy = 14;
+      player.y += player.vy;
+      player.grounded = false;
+
+      // Colisión con el suelo
+      if (player.y + player.h >= groundY) {
+        player.y = groundY - player.h;
+        player.vy = 0;
+        player.grounded = true;
+      }
+
+      // Colisiones verticales con bloques y tuberías
+      for (const s of solids) {
+        if (checkAABB(player, s)) {
+          if (player.vy > 0) {
+            // Aterrizando encima
+            player.y = s.y - player.h;
+            player.vy = 0;
+            player.grounded = true;
+          } else if (player.vy < 0) {
+            // Golpeando desde abajo
+            player.y = s.y + s.h;
+            player.vy = 1.5;
+
+            if (s.type === 'question') {
+              s.bumpY = -12;
+              if (!s.hit) {
+                s.hit = true;
+                memoriesFound++;
+                coinsCount++;
+                score += 1000;
+                updateHUD();
+                sfx.blockHit();
+                spawnSparkles(s.x + s.w / 2, s.y, '#FBD000');
+                showMemoryCard(s.memoryIdx);
+              } else {
+                // Reabrir recuerdo si lo vuelve a tocar
+                sfx.bump();
+                showMemoryCard(s.memoryIdx);
+              }
+            } else if (s.type === 'brick') {
+              s.bumpY = -8;
+              sfx.bump();
+            }
+          }
+        }
+      }
+
+      // Recolección de monedas
+      coins.forEach(c => {
+        if (!c.collected) {
+          const coinBox = { x: c.x - 12, y: c.y - 16, w: 24, h: 32 };
+          if (checkAABB(player, coinBox)) {
+            c.collected = true;
+            coinsCount++;
+            score += 200;
+            updateHUD();
+            sfx.coin();
+            spawnSparkles(c.x, c.y, '#FFF066');
+          }
+        }
+      });
+
+      // Verificar meta (Banderín o Castillo)
+      if (!flagPole.reached && player.x + player.w >= flagPole.x - 8) {
+        flagPole.reached = true;
+        levelCompleted = true;
+        score += 2500;
+        updateHUD();
+        memoryPopup.classList.add('hidden');
+        sfx.fanfare();
+        launchConfetti(140);
+
+        // Transición suave al Acto 2 tras la fanfarria
+        gameFinishTimer = setTimeout(() => {
+          gameFinishTimer = null;
+          transitionToAct2();
+        }, 2300);
+      }
+
+      // Cámara suave siguiendo a Nunu
+      const targetCam = player.x - gameViewportWidth * 0.34;
+      cameraX += (targetCam - cameraX) * 0.12;
+      if (cameraX < 0) cameraX = 0;
+      if (cameraX > WORLD_WIDTH - gameViewportWidth) {
+        cameraX = Math.max(0, WORLD_WIDTH - gameViewportWidth);
+      }
+    }
+
+    /* ---------------------------------------------------------
+       4. RENDERIZADO ESTILO PIXEL ART / MARIO BROS CLÁSICO
+       --------------------------------------------------------- */
+    function drawCloud(x, y, scale) {
+      ctx.save();
+      ctx.translate(x, y);
+      ctx.scale(scale, scale);
+      ctx.fillStyle = '#FFFFFF';
+      ctx.beginPath();
+      ctx.arc(0, 15, 18, 0, Math.PI * 2);
+      ctx.arc(22, 8, 24, 0, Math.PI * 2);
+      ctx.arc(48, 12, 20, 0, Math.PI * 2);
+      ctx.arc(68, 18, 15, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillRect(0, 14, 68, 19);
+      ctx.restore();
+    }
+
+    function drawHill(x, w, h) {
+      ctx.save();
+      ctx.fillStyle = '#2E9E36';
+      ctx.beginPath();
+      ctx.moveTo(x, groundY);
+      ctx.quadraticCurveTo(x + w / 2, groundY - h * 1.65, x + w, groundY);
+      ctx.closePath();
+      ctx.fill();
+
+      ctx.strokeStyle = '#1D6E23';
+      ctx.lineWidth = 3;
+      ctx.stroke();
+
+      // Manchas decorativas estilo Mario
+      ctx.fillStyle = '#1D6E23';
+      ctx.beginPath();
+      ctx.ellipse(x + w * 0.42, groundY - h * 0.45, 6, 11, 0, 0, Math.PI * 2);
+      ctx.ellipse(x + w * 0.58, groundY - h * 0.32, 5, 9, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+    }
+
+    function drawGround() {
+      const tile = 38;
+      const startCol = Math.floor(cameraX / tile);
+      const endCol = startCol + Math.ceil(gameViewportWidth / tile) + 2;
+
+      // Franja superior de césped verde
+      ctx.fillStyle = '#43B047';
+      ctx.fillRect(cameraX, groundY, gameViewportWidth, 14);
+      ctx.fillStyle = '#7CFC00';
+      ctx.fillRect(cameraX, groundY, gameViewportWidth, 4);
+
+      // Ladrillos de tierra debajo
+      for (let col = startCol; col < endCol; col++) {
+        const tx = col * tile;
+        for (let ty = groundY + 14; ty < gameViewportHeight; ty += tile) {
+          ctx.fillStyle = '#C84C0C';
+          ctx.fillRect(tx, ty, tile, tile);
+
+          ctx.strokeStyle = '#591C00';
+          ctx.lineWidth = 2;
+          ctx.strokeRect(tx + 1, ty + 1, tile - 2, tile - 2);
+
+          // Brillo superior izquierdo del bloque
+          ctx.fillStyle = '#E87A3E';
+          ctx.fillRect(tx + 3, ty + 3, tile - 8, 3);
+        }
+      }
+    }
+
+    function drawBlock(b) {
+      const by = b.y + b.bumpY;
+
+      if (b.type === 'question') {
+        if (!b.hit) {
+          // Bloque ? dorado animado
+          const pulse = Math.sin(frameTick * 0.12) > 0 ? '#FBD000' : '#F39C12';
+          ctx.fillStyle = pulse;
+          ctx.fillRect(b.x, by, b.w, b.h);
+
+          ctx.strokeStyle = '#5C3A00';
+          ctx.lineWidth = 3;
+          ctx.strokeRect(b.x + 1.5, by + 1.5, b.w - 3, b.h - 3);
+
+          // Remaches en esquinas
+          ctx.fillStyle = '#7A4900';
+          ctx.fillRect(b.x + 5, by + 5, 4, 4);
+          ctx.fillRect(b.x + b.w - 9, by + 5, 4, 4);
+          ctx.fillRect(b.x + 5, by + b.h - 9, 4, 4);
+          ctx.fillRect(b.x + b.w - 9, by + b.h - 9, 4, 4);
+
+          // Signo ?
+          ctx.fillStyle = '#7A2E00';
+          ctx.font = 'bold 22px "Press Start 2P", monospace';
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'middle';
+          ctx.fillText('?', b.x + b.w / 2 + 2, by + b.h / 2 + 3);
+
+          ctx.fillStyle = '#FFFDF5';
+          ctx.fillText('?', b.x + b.w / 2, by + b.h / 2 + 1);
+        } else {
+          // Bloque ya golpeado (café metálico con corazón)
+          ctx.fillStyle = '#9C7A54';
+          ctx.fillRect(b.x, by, b.w, b.h);
+          ctx.strokeStyle = '#4A3520';
+          ctx.lineWidth = 3;
+          ctx.strokeRect(b.x + 1.5, by + 1.5, b.w - 3, b.h - 3);
+
+          ctx.fillStyle = '#FFD166';
+          ctx.font = '16px sans-serif';
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'middle';
+          ctx.fillText('♥', b.x + b.w / 2, by + b.h / 2 + 1);
+        }
+      } else if (b.type === 'brick') {
+        ctx.fillStyle = '#B83800';
+        ctx.fillRect(b.x, by, b.w, b.h);
+        ctx.strokeStyle = '#3B1100';
+        ctx.lineWidth = 2.5;
+        ctx.strokeRect(b.x + 1, by + 1, b.w - 2, b.h - 2);
+
+        // Líneas de ladrillo
+        ctx.beginPath();
+        ctx.moveTo(b.x, by + b.h / 2);
+        ctx.lineTo(b.x + b.w, by + b.h / 2);
+        ctx.moveTo(b.x + b.w / 2, by);
+        ctx.lineTo(b.x + b.w / 2, by + b.h / 2);
+        ctx.stroke();
+      } else if (b.type === 'stone') {
+        ctx.fillStyle = '#D97736';
+        ctx.fillRect(b.x, by, b.w, b.h);
+        ctx.strokeStyle = '#4E2208';
+        ctx.lineWidth = 2.5;
+        ctx.strokeRect(b.x + 1, by + 1, b.w - 2, b.h - 2);
+        ctx.fillStyle = '#F7B279';
+        ctx.fillRect(b.x + 4, by + 4, b.w - 8, 5);
+      }
+    }
+
+    function drawPipe(p) {
+      // Cuerpo de la tubería
+      ctx.fillStyle = '#2ECC40';
+      ctx.fillRect(p.x + 5, p.y + 22, p.w - 10, p.h - 22);
+      ctx.fillStyle = '#7CFC00';
+      ctx.fillRect(p.x + 11, p.y + 22, 8, p.h - 22);
+      ctx.fillStyle = '#1E8229';
+      ctx.fillRect(p.x + p.w - 15, p.y + 22, 10, p.h - 22);
+
+      ctx.strokeStyle = '#0F3D14';
+      ctx.lineWidth = 3;
+      ctx.strokeRect(p.x + 5, p.y + 22, p.w - 10, p.h - 22);
+
+      // Borde superior de la tubería
+      ctx.fillStyle = '#2ECC40';
+      ctx.fillRect(p.x, p.y, p.w, 24);
+      ctx.fillStyle = '#7CFC00';
+      ctx.fillRect(p.x + 7, p.y + 3, 10, 18);
+      ctx.fillStyle = '#1E8229';
+      ctx.fillRect(p.x + p.w - 14, p.y + 3, 11, 18);
+      ctx.strokeRect(p.x, p.y, p.w, 24);
+    }
+
+    function drawCoin(c) {
+      if (c.collected) return;
+      const stretch = Math.abs(Math.cos(frameTick * 0.1 + c.x * 0.02));
+      const w = Math.max(4, 18 * stretch);
+
+      ctx.save();
+      ctx.translate(c.x, c.y + Math.sin(frameTick * 0.08 + c.x) * 3);
+      ctx.fillStyle = '#FBD000';
+      ctx.beginPath();
+      ctx.ellipse(0, 0, w / 2, 13, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.strokeStyle = '#9A6700';
+      ctx.lineWidth = 2;
+      ctx.stroke();
+
+      if (w > 8) {
+        ctx.fillStyle = '#FFF59D';
+        ctx.fillRect(-1.5, -6, 3, 12);
+      }
+      ctx.restore();
+    }
+
+    function drawFlagAndCastle() {
+      // Mástil de la bandera
+      ctx.fillStyle = '#F8F9FA';
+      ctx.fillRect(flagPole.x, flagPole.y, 8, flagPole.h);
+      ctx.strokeStyle = '#212529';
+      ctx.lineWidth = 2;
+      ctx.strokeRect(flagPole.x, flagPole.y, 8, flagPole.h);
+
+      // Esfera dorada en la punta
+      ctx.fillStyle = '#FBD000';
+      ctx.beginPath();
+      ctx.arc(flagPole.x + 4, flagPole.y - 4, 11, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+
+      // Banderín triangular verde/dorado
+      ctx.fillStyle = '#2ECC40';
+      ctx.beginPath();
+      ctx.moveTo(flagPole.x, flagPole.flagY);
+      ctx.lineTo(flagPole.x - 46, flagPole.flagY + 18);
+      ctx.lineTo(flagPole.x, flagPole.flagY + 36);
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+
+      // Castillo retro de cumpleaños
+      const cx = castle.x;
+      const cy = castle.y;
+      ctx.fillStyle = '#D96B27';
+      ctx.fillRect(cx + 16, cy + 44, castle.w - 32, castle.h - 44);
+      ctx.fillRect(cx + 42, cy, castle.w - 84, 52);
+
+      ctx.strokeStyle = '#4A1D05';
+      ctx.lineWidth = 3;
+      ctx.strokeRect(cx + 16, cy + 44, castle.w - 32, castle.h - 44);
+      ctx.strokeRect(cx + 42, cy, castle.w - 84, 52);
+
+      // Almenas superiores
+      for (let i = 0; i < 5; i++) {
+        ctx.fillStyle = '#D96B27';
+        ctx.fillRect(cx + 14 + i * 31, cy + 32, 20, 14);
+        ctx.strokeRect(cx + 14 + i * 31, cy + 32, 20, 14);
+      }
+
+      // Puerta arqueada oscura
+      ctx.fillStyle = '#1E1B18';
+      ctx.beginPath();
+      ctx.arc(cx + castle.w / 2, cy + castle.h - 42, 22, Math.PI, 0);
+      ctx.lineTo(cx + castle.w / 2 + 22, cy + castle.h);
+      ctx.lineTo(cx + castle.w / 2 - 22, cy + castle.h);
+      ctx.closePath();
+      ctx.fill();
+
+      // Cartelito sobre el castillo
+      ctx.fillStyle = '#FBD000';
+      ctx.fillRect(cx + 22, cy - 30, castle.w - 44, 24);
+      ctx.strokeRect(cx + 22, cy - 30, castle.w - 44, 24);
+      ctx.fillStyle = '#5C1900';
+      ctx.font = 'bold 9px "Press Start 2P", monospace';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText('META NUNU', cx + castle.w / 2, cy - 17);
+    }
+
+    function drawPlayerNunu() {
+      ctx.save();
+      ctx.translate(player.x + player.w / 2, player.y + player.h / 2);
+      if (player.facing === -1) ctx.scale(-1, 1);
+
+      const step = Math.sin(player.walkFrame * 2) * 4;
+
+      // Piernas / Zapatitos
+      ctx.fillStyle = '#5C2C06';
+      ctx.fillRect(-11 + step, 14, 9, 9);
+      ctx.fillRect(2 - step, 14, 9, 9);
+
+      // Vestido / Overol festivo rojo-dorado
+      ctx.fillStyle = '#E52521';
+      ctx.fillRect(-12, -2, 24, 18);
+      ctx.fillStyle = '#FBD000';
+      ctx.fillRect(-7, 2, 4, 4);
+      ctx.fillRect(3, 2, 4, 4);
+
+      // Cabello largo oscuro característico de Nunu
+      ctx.fillStyle = '#1F1A17';
+      ctx.fillRect(-14, -20, 28, 22);
+
+      // Rostro
+      ctx.fillStyle = '#F4C29F';
+      ctx.fillRect(-10, -17, 20, 16);
+
+      // Ojo y sonrisa
+      ctx.fillStyle = '#1F1A17';
+      ctx.fillRect(3, -12, 3, 4);
+      ctx.fillStyle = '#D64545';
+      ctx.fillRect(2, -5, 5, 2);
+
+      // Gorra / Coronita festiva de cumpleaños
+      ctx.fillStyle = '#FBD000';
+      ctx.beginPath();
+      ctx.moveTo(-11, -17);
+      ctx.lineTo(-6, -26);
+      ctx.lineTo(0, -19);
+      ctx.lineTo(6, -26);
+      ctx.lineTo(11, -17);
+      ctx.closePath();
+      ctx.fill();
+      ctx.strokeStyle = '#8C5800';
+      ctx.lineWidth = 1.5;
+      ctx.stroke();
+
+      ctx.restore();
+    }
+
+    function drawGame() {
+      // Cielo azul vibrante estilo Mario
+      ctx.fillStyle = '#5C94FC';
+      ctx.fillRect(0, 0, gameViewportWidth, gameViewportHeight);
+
+      ctx.save();
+      ctx.translate(-Math.floor(cameraX), 0);
+
+      // Nubes y colinas
+      clouds.forEach(c => drawCloud(c.x, c.y, c.scale));
+      hills.forEach(h => drawHill(h.x, h.w, h.h));
+
+      // Suelo
+      drawGround();
+
+      // Bandera y Castillo
+      drawFlagAndCastle();
+
+      // Tuberías y Bloques
+      pipes.forEach(drawPipe);
+      blocks.forEach(drawBlock);
+
+      // Monedas
+      coins.forEach(drawCoin);
+
+      // Partículas de chispas
+      floatingParticles.forEach(p => {
+        ctx.fillStyle = p.color;
+        ctx.fillRect(p.x - 3, p.y - 3, 6, 6);
+      });
+
+      // Personaje Nunu
+      drawPlayerNunu();
+
+      ctx.restore();
+    }
+
+    function gameLoop() {
+      updateGame();
+      drawGame();
+      requestAnimationFrame(gameLoop);
+    }
+
+    /* ---------------------------------------------------------
+       5. TRANSICIONES ENTRE ACTO 1 Y ACTO 2 + MODAL DE FOTOS
+       --------------------------------------------------------- */
+    const act1Game = document.getElementById('act1-game');
+    const act2Stage = document.getElementById('act2-letter-stage');
+    const envelopeView = document.getElementById('envelopeView');
+    const envelopeTrigger = document.getElementById('envelopeTrigger');
+    const openedLetterView = document.getElementById('openedLetterView');
+
+    function transitionToAct2() {
+      if (stageTransitioning) return;
+      stageTransitioning = true;
+      if (gameFinishTimer) {
+        clearTimeout(gameFinishTimer);
+        gameFinishTimer = null;
+      }
+      releaseGameKeys();
+      gameActive = false;
+      memoryPopup.classList.add('hidden');
+      act1Game.classList.add('fade-out');
+
+      stageTransitionTimer = setTimeout(() => {
+        stageTransitionTimer = null;
+        act1Game.style.display = 'none';
+        act2Stage.classList.add('active');
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      }, 750);
+    }
+
+    document.getElementById('btnSkipToLetter').addEventListener('click', () => {
+      sfx.coin();
+      transitionToAct2();
+    });
+
+    // Abrir el sobre con animación 3D
+    let envelopeOpened = false;
+    function openEnvelope() {
+      if (envelopeOpened) return;
+      envelopeOpened = true;
+      sfx.sealOpen();
+      envelopeTrigger.classList.add('opened');
+
+      setTimeout(() => {
+        launchConfetti(95);
+        envelopeView.classList.add('hidden');
+        openedLetterView.classList.remove('hidden');
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      }, 780);
+    }
+
+    envelopeTrigger.addEventListener('click', openEnvelope);
+    envelopeTrigger.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter' || e.key === ' ') {
+        e.preventDefault();
+        openEnvelope();
+      }
+    });
+
+    // Volver a jugar Nivel 1-1 desde el pie de la carta
+    document.getElementById('btnReplayGame').addEventListener('click', () => {
+      sfx.coin();
+      act2Stage.classList.remove('active');
+      act1Game.style.display = 'flex';
+      // Reiniciar estado del sobre para la próxima vez
+      envelopeOpened = false;
+      envelopeTrigger.classList.remove('opened');
+      envelopeView.classList.remove('hidden');
+      openedLetterView.classList.add('hidden');
+      if (stageTransitionTimer) {
+        clearTimeout(stageTransitionTimer);
+        stageTransitionTimer = null;
+      }
+      stageTransitioning = false;
+
+      requestAnimationFrame(() => {
+        act1Game.classList.remove('fade-out');
+        resizeCanvas();
+        buildLevel();
+      });
+    });
+
+    // Botón de confeti extra
+    document.getElementById('btnMoreConfetti').addEventListener('click', () => {
+      sfx.fanfare();
+      launchConfetti(130);
+    });
+
+    // Modal Lightbox para ampliar fotografías
+    const photoModal = document.getElementById('photoModal');
+    const modalImg = document.getElementById('modalImg');
+    const modalCaption = document.getElementById('modalCaption');
+
+    document.querySelectorAll('.polaroid-card').forEach(card => {
+      card.addEventListener('keydown', event => {
+        if (event.key === 'Enter' || event.key === ' ') {
+          event.preventDefault();
+          card.click();
+        }
+      });
+    });
+
+    window.openPhotoModal = function(src, caption) {
+      modalImg.src = src;
+      modalCaption.textContent = caption;
+      photoModal.classList.remove('hidden');
+    };
+
+    window.closePhotoModal = function() {
+      photoModal.classList.add('hidden');
+    };
+
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') closePhotoModal();
+    });
+
+    // Inicializar todo al cargar la ventana
+    window.onload = function () {
+      resizeCanvas();
+      buildLevel();
+      gameLoop();
+    };
+  </script>
+</body>
+</html>
